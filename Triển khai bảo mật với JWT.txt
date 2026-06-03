@@ -1,0 +1,66 @@
+
+Quy trình hoạt động của ứng dụng bảo mật với JWT:
+
+1. Sau khi người dùng đã có tài khoản (triển khai trong buổi học trước)
+2. Người dùng login vào hệ thống:
+	- Hệ thống xác thực người dùng (username, password)
+	- Trả về thông tin tài khoản + chuỗi JWT để truy cập api về sau
+			-> LTV xử lý chức năng login
+					* Xác thực username+password: AuthenticationManager
+							-> Phải cấu hình
+					* Tạo ra chuỗi JWT:
+							-> Cài đặt lớp JWTProvider
+									+ Sử dụng thư viện jwt (add thư viện)
+									+ Tạo quạ Jwts:
+											.builder() -> Tạo chuỗi
+											.parser()  -> Phân tích chuỗi
+	-> Có thể trả về refreshToken (có thời gian sử dụng nhiều hơn)
+	
+3. Khi người dùng có chuỗi jwt
+	- Call api + chuỗi jwt
+		-> LTV phải thực hiện:
+			+ Cài đặt lớp filter (JWTAuthFilter) kế thừa: OncePerRequestFilter:
+				- Tách chuỗi token từ request: Lấy từ trường Authorization của header
+				- Xác thực chuỗi token (cài đặt phương thức trong JWTProvider)
+				- Nếu đúng: 
+					+ Lấy ra username từ chuỗi token
+					+ Sử dụng UserDetailsService gọi phương thức: loadUserByUsername()
+					+ Tạo Authentication từ đối tượng userDetails này.
+					+ Set vào trong SecurityContextHolder
+			+ Thêm cấu hình vào trong SecurityConfig
+
+XỬ LÝ LOGIN TRẢ VỀ CHUỖI JWT:
+1. Cài đặt lớp JWTProvider để sinh ra chuỗi jwt
+	- Add thư viện jwt vào dự án (gõ từ khóa: jwt io maven vào trình duyệt)
+	- Tạo lớp JWTProvider trong package jwt
+		+ Thêm 1 số thông số cấu hình của jwt trong file application.properties
+			-> jwt-secret: chuỗi để tạo khóa bí mật
+			-> jwt-expired: Thời gian tồn tại của chuỗi jwt
+			-> jwt-refreshExpired: Thời gian tồn tại của chuỗi refresh token
+	- Phương thức login() nhận vào tham số là username + password:
+		-> Tạo class UserLogin trong dto request
+	- Phương thức login() trả về JWTResponse:
+			+ username
+			+ fullName
+			+ email
+			+ roles (Collection<? extends GrandAuthority>)
+			+ enabled
+			+ token
+			
+		-> Tạo ra class JWTResponse trong package dto response.
+
+2. Cấu hình AuthenticationManager để xác thực với username và password
+	Vào file SpringConfig để cấu hình.
+	
+3. Cài đặt phương thức login()
+
+4. Cài đặt controller để xử lý login
+
+
+XỬ LÝ CALL API + CHUỖI TOKEN
+1. Cài đặt JWTAuthFilter
+2. Cài đặt hàm xác thực chuỗi token trong JWTProvider
+3. Cài đặt hàm để lấy username từ chuỗi token
+
+
+4. Cài đặt lớp JWTAuthenticationEntryPoint -> Để ném lỗi ra khi người dùng chưa được xác thực
